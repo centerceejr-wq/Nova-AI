@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07121f">
+<title>NOVA AI — Personal Assistant</title>
+<style>
+:root{--bg:#06101b;--panel:#0b1c2b;--line:#17415a;--cyan:#58e5ff;--blue:#249dff;--muted:#8ba8ba;--text:#e8f8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 25%,#102b40 0,#06101b 58%,#030811 100%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:22px 16px 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #16364b;padding:8px 2px 18px}
+.brand{letter-spacing:.22em;font-weight:800;color:var(--cyan);font-size:21px}.sub{font-size:11px;color:var(--muted);letter-spacing:.16em}.status{font-size:12px;color:#7df5c4;border:1px solid #1c725d;padding:6px 10px;border-radius:20px}
+main{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;margin-top:20px}.panel{background:linear-gradient(145deg,#0c2030dd,#081522ee);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 15px 50px #0005}
+.corepanel{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:430px;position:relative;overflow:hidden}
+.core{width:min(62vw,260px);height:min(62vw,260px);max-width:260px;max-height:260px;border-radius:50%;border:1px solid #39cfff;display:grid;place-items:center;position:relative;box-shadow:0 0 25px #13bdf455,inset 0 0 35px #13bdf422;animation:pulse 4s ease-in-out infinite}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:13px;border:1px dashed #39cfff88;animation:spin 22s linear infinite}.core:after{inset:32px;border:1px solid #1c83bd;animation-direction:reverse;animation-duration:15s}
+.coreinner{width:48%;height:48%;border-radius:50%;background:radial-gradient(circle,#a8f6ff 0,#27c9ff 12%,#12649a 42%,#071a2a 72%);box-shadow:0 0 35px #22cfff,0 0 80px #168fff66;z-index:1}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{box-shadow:0 0 45px #13bdf477,inset 0 0 50px #13bdf444}}
+.corelabel{margin-top:22px;color:var(--cyan);letter-spacing:.2em;font-size:12px}.metrics{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}.metric{border:1px solid #17415a;border-radius:10px;padding:8px 12px;text-align:center;min-width:95px}.metric b{display:block;color:var(--cyan);font-size:13px}.metric small{color:var(--muted);font-size:10px;letter-spacing:.12em}
+h2{font-size:14px;letter-spacing:.14em;color:var(--cyan);margin:0 0 12px}.chat{height:295px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:3px 2px 12px}
+.msg{max-width:90%;padding:10px 12px;border-radius:12px;font-size:14px;white-space:pre-wrap}.bot{align-self:flex-start;background:#102b3d;border:1px solid #1a4b65}.user{align-self:flex-end;background:#123e5c;border:1px solid #2679a5}
+.composer{display:flex;gap:8px;margin-top:12px}.composer input{min-width:0;flex:1;background:#061321;border:1px solid #24516a;border-radius:10px;color:var(--text);padding:12px;font:inherit;outline:none}.composer input:focus{border-color:var(--cyan)}
+button{border:1px solid #278db7;background:#0d3852;color:#eafaff;border-radius:10px;padding:10px 13px;font:inherit;cursor:pointer}button:hover{background:#145477}button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}.mic{background:#0a4a62;border-color:#39d6f5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.actions button{font-size:12px}.hint{color:var(--muted);font-size:12px;margin:12px 0 0}.foot{color:#6e8da1;font-size:11px;text-align:center;margin-top:18px}
+@media(max-width:760px){main{grid-template-columns:1fr}.corepanel{min-height:350px}.chat{height:250px}.wrap{padding:14px 12px 26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div><div class="brand">N O V A</div><div class="sub">PERSONAL AI INTERFACE</div></div><div class="status" id="status">● SYSTEM ONLINE</div></header>
+<main>
+<section class="panel corepanel" aria-label="NOVA status">
+  <div class="core"><div class="coreinner"></div></div>
+  <div class="corelabel">NEURAL CORE • READY</div>
+  <div class="metrics"><div class="metric"><b id="clock">--:--</b><small>LOCAL TIME</small></div><div class="metric"><b>READY</b><small>CORE STATUS</small></div><div class="metric"><b id="voiceState">IDLE</b><small>VOICE INPUT</small></div></div>
+</section>
+<section class="panel">
+  <h2>COMMAND CONSOLE</h2>
+  <div class="chat" id="chat" aria-live="polite"><div class="msg bot">Hello. I'm NOVA, your personal assistant interface. I can chat, tell you the time, and respond to simple commands. Type a message or use the microphone.</div></div>
+  <form class="composer" id="form"><input id="entry" autocomplete="off" placeholder="Message NOVA..." aria-label="Message NOVA"><button type="submit">Send</button></form>
+  <div class="actions"><button class="mic" id="mic">🎙 Speak</button><button id="speakToggle">🔊 Voice: On</button><button id="clear">Clear chat</button></div>
+  <div class="actions"><button data-prompt="What can you do?">What can you do?</button><button data-prompt="What time is it?">Time</button><button data-prompt="Give me a study tip.">Study tip</button></div>
+  <p class="hint">Microphone access requires permission. Voice recognition works best in a supported browser such as Chrome or Edge, over HTTPS or localhost.</p>
+</section>
+</main>
+<div class="foot">NOVA STARTER • Runs in your browser • No account or API key required</div>
+</div>
+<script>
+const chat=document.getElementById('chat'), entry=document.getElementById('entry'), statusEl=document.getElementById('status');
+let voiceOn=true, recognition=null;
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+function speak(text){if(!voiceOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=1; speechSynthesis.speak(u)}
+function answer(raw){const q=raw.toLowerCase().trim();let a;
+if(!q)a="I didn't catch that. Try typing a message.";
+else if(/\b(hello|hi|hey)\b/.test(q))a="Hello! I'm NOVA. What would you like help with?";
+else if(q.includes('what can you do')||q.includes('help'))a="I can have a basic conversation, tell you the local time and date, offer study tips, and speak my replies. This starter version does not yet connect to a full AI model.";
+else if(q.includes('time'))a="The time on this device is "+new Date().toLocaleTimeString()+".";
+else if(q.includes('date')||q.includes('day'))a="Today is "+new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+".";
+else if(q.includes('study')||q.includes('homework'))a="Try a focused 20-minute study session: choose one small goal, put distractions aside, then take a short break and review what you learned.";
+else if(q.includes('your name')||q.includes('who are you'))a="I'm NOVA, your browser-based personal assistant starter.";
+else if(q.includes('thank'))a="You're welcome. I'm ready when you need me.";
+else a="I heard you say: “"+raw+"”. I'm currently running in starter mode, so I don't have a full AI brain connected yet. We can add one through a secure backend in the next stage.";
+add(a,'bot');speak(a)}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const v=entry.value.trim();if(!v)return;add(v,'user');entry.value='';answer(v)});
+document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.prompt;add(v,'user');answer(v)}));
+document.getElementById('speakToggle').addEventListener('click',e=>{voiceOn=!voiceOn;e.currentTarget.textContent=voiceOn?'🔊 Voice: On':'🔇 Voice: Off';if(!voiceOn&&'speechSynthesis'in window)speechSynthesis.cancel()});
+document.getElementById('clear').addEventListener('click',()=>{chat.innerHTML='';add('Chat cleared. NOVA is ready.','bot')});
+function tick(){document.getElementById('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,1000);
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=document.getElementById('mic');
+if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang=navigator.language||'en-US';recognition.interimResults=false;recognition.onstart=()=>{document.getElementById('voiceState').textContent='LISTENING';statusEl.textContent='● LISTENING'};recognition.onend=()=>{document.getElementById('voiceState').textContent='IDLE';statusEl.textContent='● SYSTEM ONLINE'};recognition.onerror=()=>{add('Microphone input was unavailable. Check browser permission and try again.','bot')};recognition.onresult=e=>{const t=e.results[0][0].transcript;add(t,'user');answer(t)};mic.addEventListener('click',()=>{try{recognition.start()}catch(e){}})}
+else{mic.disabled=true;mic.textContent='🎙 Voice unavailable';mic.title='Try Chrome or Edge for speech recognition'}
+</script>
+</body>
+</html>
